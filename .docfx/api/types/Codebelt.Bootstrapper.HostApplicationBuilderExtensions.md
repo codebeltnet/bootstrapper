@@ -3,10 +3,14 @@ uid: Codebelt.Bootstrapper.HostApplicationBuilderExtensions
 example:
 - *content
 ---
-The following example shows how to install `BootstrapperLifetime` and apply local-development environment defaults on a minimal-host `HostApplicationBuilder` so that user secrets from the application assembly are added to configuration when the environment is `LocalDevelopment`.
+The following example sets the minimal-host environment to `LocalDevelopment` on a `HostApplicationBuilder`, calls `UseBootstrapperLifetime` and `UseBootstrapperEnvironmentDefaults`, and confirms the observable effects: the host resolves `IHostLifetime` as `BootstrapperLifetime`, and the configuration builder gains a user-secrets source for the application assembly (the run-action project supplies a user-secrets ID; a regular project sets `<UserSecretsId>` in its project file).
 
 ```csharp
+using System;
+using System.IO;
+using System.Linq;
 using Codebelt.Bootstrapper;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -16,20 +20,33 @@ public static class Program
 {
     public static void Main()
     {
-        var builder = Host.CreateApplicationBuilder();
+        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+        {
+            EnvironmentName = "LocalDevelopment"
+        });
+
+        var secretsBefore = builder.Configuration.Sources.OfType<FileConfigurationSource>().Count(IsUserSecretsSource);
         builder.UseBootstrapperLifetime();
         builder.UseBootstrapperEnvironmentDefaults();
+        var secretsAfter = builder.Configuration.Sources.OfType<FileConfigurationSource>().Count(IsUserSecretsSource);
 
-        var host = builder.Build();
-        host.Start();
-
+        using var host = builder.Build();
         var lifetime = host.Services.GetRequiredService<IHostLifetime>();
+
+        Console.WriteLine($"Environment: {builder.Environment.EnvironmentName}");
+        Console.WriteLine($"BootstrapperLifetime installed: {lifetime is BootstrapperLifetime}");
+        Console.WriteLine($"User secrets source added: {secretsAfter == secretsBefore + 1}");
+    }
+
+    private static bool IsUserSecretsSource(FileConfigurationSource source)
+    {
+        return source.Path is not null && string.Equals(Path.GetFileName(source.Path), "secrets.json", StringComparison.OrdinalIgnoreCase);
     }
 }
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="0ff20519a27324a0b8624f7e"><a href="~/run-actions/0ff20519a27324a0b8624f7e/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/0ff20519a27324a0b8624f7e/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="221e0174b35b95557fa421ba"><a href="~/run-actions/221e0174b35b95557fa421ba/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/221e0174b35b95557fa421ba/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->
 
 ---
@@ -37,9 +54,10 @@ uid: Codebelt.Bootstrapper.HostApplicationBuilderExtensions.UseBootstrapperLifet
 example:
 - *content
 ---
-The following example shows how to call `UseBootstrapperLifetime` on a `HostApplicationBuilder` to replace the default `IHostLifetime` with `BootstrapperLifetime`, exposing `IHostLifetimeEvents` so hosted services can subscribe to startup and shutdown callbacks.
+The following example calls `UseBootstrapperLifetime` on a `HostApplicationBuilder` to replace the default `IHostLifetime` with `BootstrapperLifetime`, resolves `IHostLifetimeEvents` to attach startup, stopping, and stopped callbacks, and starts and stops the host so each callback writes its confirmation line.
 
 ```csharp
+using System;
 using Codebelt.Bootstrapper;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -52,15 +70,23 @@ public static class Program
     {
         var builder = Host.CreateApplicationBuilder();
         builder.UseBootstrapperLifetime();
+        using var host = builder.Build();
 
-        var host = builder.Build();
         var lifetime = host.Services.GetRequiredService<IHostLifetime>();
+        var events = host.Services.GetRequiredService<IHostLifetimeEvents>();
+        events.OnApplicationStartedCallback = () => Console.WriteLine("Started callback invoked.");
+        events.OnApplicationStoppingCallback = () => Console.WriteLine("Stopping callback invoked.");
+        events.OnApplicationStoppedCallback = () => Console.WriteLine("Stopped callback invoked.");
+
+        Console.WriteLine($"BootstrapperLifetime installed: {lifetime is BootstrapperLifetime}");
+        host.Start();
+        host.StopAsync().GetAwaiter().GetResult();
     }
 }
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="45870c7e90aa3513482b41b2"><a href="~/run-actions/45870c7e90aa3513482b41b2/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/45870c7e90aa3513482b41b2/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="659181f615c99fc6c3ec128f"><a href="~/run-actions/659181f615c99fc6c3ec128f/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/659181f615c99fc6c3ec128f/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->
 
 ---
@@ -68,10 +94,14 @@ uid: Codebelt.Bootstrapper.HostApplicationBuilderExtensions.UseBootstrapperEnvir
 example:
 - *content
 ---
-The following example shows how to call `UseBootstrapperEnvironmentDefaults` on a `HostApplicationBuilder` so that, when the environment is `LocalDevelopment`, the application assembly is resolved from `IHostEnvironment.ApplicationName` and user secrets are added to the configuration builder.
+The following example sets the `HostApplicationBuilder` environment to `LocalDevelopment`, calls `UseBootstrapperEnvironmentDefaults`, and confirms that the call returns the same builder and adds a user-secrets configuration source for the application assembly resolved from `IHostEnvironment.ApplicationName` (the run-action project supplies a user-secrets ID; a regular project sets `<UserSecretsId>` in its project file).
 
 ```csharp
+using System;
+using System.IO;
+using System.Linq;
 using Codebelt.Bootstrapper;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 
 namespace UseBootstrapperEnvironmentDefaultsDemo;
@@ -80,15 +110,27 @@ public static class Program
 {
     public static void Main()
     {
-        var builder = Host.CreateApplicationBuilder();
-        builder.UseBootstrapperEnvironmentDefaults();
+        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+        {
+            EnvironmentName = "LocalDevelopment"
+        });
 
-        var host = builder.Build();
-        host.Start();
+        var secretsBefore = builder.Configuration.Sources.OfType<FileConfigurationSource>().Count(IsUserSecretsSource);
+        var result = builder.UseBootstrapperEnvironmentDefaults();
+        var secretsAfter = builder.Configuration.Sources.OfType<FileConfigurationSource>().Count(IsUserSecretsSource);
+
+        Console.WriteLine($"Environment: {builder.Environment.EnvironmentName}");
+        Console.WriteLine($"Builder returned unchanged: {ReferenceEquals(builder, result)}");
+        Console.WriteLine($"User secrets source added: {secretsAfter == secretsBefore + 1}");
+    }
+
+    private static bool IsUserSecretsSource(FileConfigurationSource source)
+    {
+        return source.Path is not null && string.Equals(Path.GetFileName(source.Path), "secrets.json", StringComparison.OrdinalIgnoreCase);
     }
 }
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="4851250ff6630974ad0a20d1"><a href="~/run-actions/4851250ff6630974ad0a20d1/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/4851250ff6630974ad0a20d1/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="893513b818d4679e0736b56e"><a href="~/run-actions/893513b818d4679e0736b56e/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/893513b818d4679e0736b56e/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

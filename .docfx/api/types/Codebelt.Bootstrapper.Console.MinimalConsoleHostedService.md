@@ -3,7 +3,7 @@ uid: Codebelt.Bootstrapper.Console.MinimalConsoleHostedService
 example:
 - *content
 ---
-The following example shows how `MinimalConsoleHostedService` is registered by `UseMinimalConsoleProgram` on a `HostApplicationBuilder`. When the host starts, the service subscribes to `IHostLifetimeEvents.OnApplicationStartedCallback`, runs the `MinimalConsoleProgram.RunAsync` task, and then calls `IHostApplicationLifetime.StopApplication` to begin a graceful shutdown. The example resolves the hosted service from the host's service collection to confirm the registration.
+The following example shows how `MinimalConsoleHostedService` is registered by `UseMinimalConsoleProgram` on a `HostApplicationBuilder`. When the host runs, the service subscribes to `IHostLifetimeEvents.OnApplicationStartedCallback`, runs `MyProgram.RunAsync`, and then calls `IHostApplicationLifetime.StopApplication` to begin a graceful shutdown. The example resolves the hosted service from the host before starting it, and `MyProgram.RunAsync` writes a confirmation line.
 
 ```csharp
 using System;
@@ -21,13 +21,14 @@ public class MyProgram : MinimalConsoleProgram
 {
     public override Task RunAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
     {
+        Console.WriteLine("MinimalConsoleHostedService executed MyProgram.");
         return Task.CompletedTask;
     }
 }
 
 public static class Program
 {
-    public static void Main()
+    public static async Task Main()
     {
         var builder = Host.CreateApplicationBuilder();
         builder.UseBootstrapperLifetime();
@@ -35,11 +36,12 @@ public static class Program
         builder.UseMinimalConsoleProgram();
 
         using var host = builder.Build();
-        var hosted = host.Services.GetServices<IHostedService>().OfType<MinimalConsoleHostedService>().Single();
+        _ = host.Services.GetServices<IHostedService>().OfType<MinimalConsoleHostedService>().Single();
+        await host.RunAsync();
     }
 }
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="756225f8b137cff75583b4be"><a href="~/run-actions/756225f8b137cff75583b4be/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/756225f8b137cff75583b4be/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="1e361e9e695c5996049a0f5f"><a href="~/run-actions/1e361e9e695c5996049a0f5f/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/1e361e9e695c5996049a0f5f/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

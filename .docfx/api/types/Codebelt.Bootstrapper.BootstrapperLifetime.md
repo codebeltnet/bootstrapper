@@ -3,7 +3,7 @@ uid: Codebelt.Bootstrapper.BootstrapperLifetime
 example:
 - *content
 ---
-The following example shows how to resolve `BootstrapperLifetime` from the host's service container, attach a callback to the application-stopped event, and confirm the lifetime is registered after the host starts. The `BootstrapperLifetime` replaces the default `Microsoft.Extensions.Hosting.Internal.ConsoleLifetime` so that consumers can subscribe to the same `IHostLifetimeEvents` surface area used by hosted services.
+The following example shows how to install `BootstrapperLifetime` on a minimal host, resolve it from the service container as both `IHostLifetime` and `IHostLifetimeEvents`, and attach callbacks before starting and stopping the host. The `BootstrapperLifetime` replaces the default `Microsoft.Extensions.Hosting.Internal.ConsoleLifetime` so that consumers can subscribe to the same `IHostLifetimeEvents` surface area used by hosted services; the example prints started, stopping, and stopped confirmations and confirms both registrations return the same instance.
 
 ```csharp
 using System;
@@ -19,17 +19,22 @@ public static class Program
     {
         var builder = Host.CreateApplicationBuilder();
         builder.UseBootstrapperLifetime();
-        var host = builder.Build();
-        host.Start();
+        using var host = builder.Build();
 
         var lifetime = (BootstrapperLifetime)host.Services.GetRequiredService<IHostLifetime>();
+        var events = host.Services.GetRequiredService<IHostLifetimeEvents>();
+        Console.WriteLine($"IHostLifetimeEvents resolves to BootstrapperLifetime: {ReferenceEquals(lifetime, events)}");
+
+        lifetime.OnApplicationStartedCallback = () => Console.WriteLine("Started.");
+        lifetime.OnApplicationStoppingCallback = () => Console.WriteLine("Stopping.");
         lifetime.OnApplicationStoppedCallback = () => Console.WriteLine("Stopped.");
 
+        host.Start();
         host.StopAsync().GetAwaiter().GetResult();
     }
 }
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="38eb0984879cabdef6fe44c3"><a href="~/run-actions/38eb0984879cabdef6fe44c3/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/38eb0984879cabdef6fe44c3/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="f423c744aab2162a77d7e294"><a href="~/run-actions/f423c744aab2162a77d7e294/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/f423c744aab2162a77d7e294/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->
