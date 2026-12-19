@@ -281,6 +281,9 @@ $work = Join-Path ([IO.Path]::GetTempPath()) ('dx-host-' + [guid]::NewGuid().ToS
 $null = New-Item -ItemType Directory -Path $work
 $buildProcess = $null
 $hostProcess = $null
+$stdoutTask = $null
+$stderrTask = $null
+$hostOutputReported = $false
 $deadline = [DateTimeOffset]::UtcNow.AddSeconds([int]$payload.timeoutSeconds)
 try {
     $utf8NoBom = [Text.UTF8Encoding]::new($false)
@@ -319,7 +322,12 @@ try {
     $listener.Stop()
     $baseUrl = "http://127.0.0.1:$port"
     $startInfo = [Diagnostics.ProcessStartInfo]::new('dotnet')
-    foreach ($a in @('run','--no-build','-c','Release','--project',$csprojPath)) { $startInfo.ArgumentList.Add($a) }
+    # Start the built assembly directly: 'dotnet run' can spend the whole startup observation before the host begins.
+    # .NET Framework hosts have no runtimeconfig.json and still need 'dotnet run'.
+    $runtimeConfig = Get-ChildItem -LiteralPath (Join-Path $work 'bin') -Recurse -File -Filter 'HostSample.runtimeconfig.json' | Select-Object -First 1
+    $hostArguments = if ($runtimeConfig) { @(Join-Path $runtimeConfig.DirectoryName 'HostSample.dll') } else { @('run','--no-build','-c','Release','--project',$csprojPath) }
+    foreach ($a in $hostArguments) { $startInfo.ArgumentList.Add($a) }
+    $startInfo.WorkingDirectory = $work
     $startInfo.Environment['ASPNETCORE_URLS'] = $baseUrl
     $startInfo.Environment['DOTNET_ENVIRONMENT'] = 'Development'
     $startInfo.RedirectStandardOutput = $true
@@ -327,6 +335,13 @@ try {
     $startInfo.UseShellExecute = $false
     $hostProcess = [Diagnostics.Process]::new()
     $hostProcess.StartInfo = $startInfo
+    if ($IsWindows) {
+        if (-not ('Codebelt.ConsoleControl' -as [type])) {
+            Add-Type -Namespace Codebelt -Name ConsoleControl -MemberDefinition ('[DllImport("kernel32.dll", SetLastError = true)] public static extern bool SetConsoleCtrlHandler(IntPtr handler, bool add);' + "`n" + '[DllImport("kernel32.dll", SetLastError = true)] public static extern bool GenerateConsoleCtrlEvent(uint ctrlEvent, uint processGroupId);')
+        }
+        # Child processes inherit an ignored CTRL_C, which would prevent the graceful shutdown below.
+        $null = [Codebelt.ConsoleControl]::SetConsoleCtrlHandler([IntPtr]::Zero, $false)
+    }
     if (-not $hostProcess.Start()) { throw 'Could not start host process.' }
     $stdoutTask = $hostProcess.StandardOutput.ReadToEndAsync()
     $stderrTask = $hostProcess.StandardError.ReadToEndAsync()
@@ -341,6 +356,7 @@ try {
                 if ($hostProcess.HasExited) {
                     $stdOut = $stdoutTask.GetAwaiter().GetResult()
                     $errOut = $stderrTask.GetAwaiter().GetResult()
+                    $hostOutputReported = $true
                     throw "Host exited before probe succeeded (exit $($hostProcess.ExitCode)). $stdOut $errOut"
                 }
                 $probeRemainingMs = [int][Math]::Ceiling(($deadline - [DateTimeOffset]::UtcNow).TotalMilliseconds)
@@ -387,6 +403,7 @@ try {
         if ($hostProcess.HasExited) {
             $stdOut = $stdoutTask.GetAwaiter().GetResult()
             $errOut = $stderrTask.GetAwaiter().GetResult()
+            $hostOutputReported = $true
             throw "Host exited with code $($hostProcess.ExitCode) before the ${requiredDelayMs}ms startup observation ended. $stdOut $errOut"
         }
         if ($delayRemainingMs -lt $requiredDelayMs) {
@@ -409,12 +426,13 @@ try {
                 $signalled = $false
                 try {
                     if ($IsWindows) {
-                        if (-not ('Codebelt.ConsoleControl' -as [type])) {
-                            Add-Type -Namespace Codebelt -Name ConsoleControl -MemberDefinition ('[DllImport("kernel32.dll", SetLastError = true)] public static extern bool SetConsoleCtrlHandler(IntPtr handler, bool add);' + "`n" + '[DllImport("kernel32.dll", SetLastError = true)] public static extern bool GenerateConsoleCtrlEvent(uint ctrlEvent, uint processGroupId);')
-                        }
                         # The host shares this console; CTRL_C reaches it while this process ignores its own signal.
                         if ([Codebelt.ConsoleControl]::SetConsoleCtrlHandler([IntPtr]::Zero, $true)) {
-                            try { $signalled = [Codebelt.ConsoleControl]::GenerateConsoleCtrlEvent(0, 0) }
+                            # Delivery is asynchronous, so keep ignoring the signal until the host has stopped.
+                            try {
+                                $signalled = [Codebelt.ConsoleControl]::GenerateConsoleCtrlEvent(0, 0)
+                                if ($signalled) { $null = $hostProcess.WaitForExit(10000) }
+                            }
                             finally { $null = [Codebelt.ConsoleControl]::SetConsoleCtrlHandler([IntPtr]::Zero, $false) }
                         }
                     } else {
@@ -423,12 +441,26 @@ try {
                     }
                 } catch {}
                 # Force-stop the host process tree only when the graceful shutdown does not finish in time.
-                if (-not ($signalled -and $hostProcess.WaitForExit(10000))) {
+                if (-not ($signalled -and $hostProcess.WaitForExit($IsWindows ? 0 : 10000))) {
                     if (-not $hostProcess.HasExited) { $hostProcess.Kill($true) }
                     $null = $hostProcess.WaitForExit(5000)
                 }
             }
         } catch {}
+        # Show what the host wrote, including its stopping callbacks, unless a startup error already reported it.
+        # The wait is bounded because a surviving child process could keep the redirected streams open.
+        if ($stdoutTask -and $stderrTask -and -not $hostOutputReported) {
+            try {
+                if ([Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($stdoutTask, $stderrTask), 5000)) {
+                    $hostOut = $stdoutTask.GetAwaiter().GetResult().TrimEnd()
+                    $hostErr = $stderrTask.GetAwaiter().GetResult().TrimEnd()
+                    if ($hostOut) { Write-Output $hostOut }
+                    if ($hostErr) { [Console]::Error.WriteLine($hostErr) }
+                } else {
+                    [Console]::Error.WriteLine('Host output is unavailable because its streams did not close after shutdown.')
+                }
+            } catch { [Console]::Error.WriteLine("Host output could not be read: $($_.Exception.Message)") }
+        }
         $hostProcess.Dispose()
     }
     $resolved = [IO.Path]::GetFullPath($work)
