@@ -9,6 +9,7 @@ The following example shows how to call `UseConsoleStartup<TStartup>` on a conve
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Codebelt.Bootstrapper;
 using Codebelt.Bootstrapper.Console;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,6 +38,8 @@ public static class Program
     public static void Main()
     {
         using var host = Host.CreateDefaultBuilder()
+            .UseBootstrapperLifetime()
+            .UseBootstrapperStartup<MyStartup>()
             .UseConsoleStartup<MyStartup>()
             .Build();
 
@@ -60,6 +63,7 @@ The following example shows how to call `UseConsoleStartup<TStartup>` on a conve
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Codebelt.Bootstrapper;
 using Codebelt.Bootstrapper.Console;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -88,6 +92,8 @@ public static class Program
     public static void Main()
     {
         using var host = Host.CreateDefaultBuilder()
+            .UseBootstrapperLifetime()
+            .UseBootstrapperStartup<MyStartup>()
             .UseConsoleStartup<MyStartup>()
             .Build();
 

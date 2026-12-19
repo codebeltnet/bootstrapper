@@ -10,6 +10,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Codebelt.Bootstrapper;
 using Codebelt.Bootstrapper.Console;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -29,6 +30,7 @@ public static class Program
     public static void Main()
     {
         var builder = Host.CreateApplicationBuilder();
+        builder.UseBootstrapperLifetime();
         builder.UseBootstrapperProgram(typeof(MyProgram));
         builder.UseMinimalConsoleProgram();
 
