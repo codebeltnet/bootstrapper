@@ -1,0 +1,360 @@
+{
+  "examples": [
+    {
+      "uid": "Codebelt.Bootstrapper.BootstrapperLifetime",
+      "exampleId": "Codebelt.Bootstrapper.BootstrapperLifetime#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "73BF450192C6B9B85D2D7E8B96EDFDF232C1330FF40AA885CEFEE134E6535D97",
+      "whitespaceSha256": "73BF450192C6B9B85D2D7E8B96EDFDF232C1330FF40AA885CEFEE134E6535D97",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.BootstrapperLogMessages",
+      "exampleId": "Codebelt.Bootstrapper.BootstrapperLogMessages#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "F40A0DBF0ADFBE2616E77396F346ABD9D09DE23060C953F215AA61C33C45C0A2",
+      "whitespaceSha256": "F40A0DBF0ADFBE2616E77396F346ABD9D09DE23060C953F215AA61C33C45C0A2",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Cuemon.Core@11.0.1",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.CommandLineContext",
+      "exampleId": "Codebelt.Bootstrapper.CommandLineContext#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "7C05D172668363FABE4C662852A172D0772D9C8CF42265E572A39D274FDBEAD8",
+      "whitespaceSha256": "7C05D172668363FABE4C662852A172D0772D9C8CF42265E572A39D274FDBEAD8",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.Console.ConsoleHostedService`1",
+      "exampleId": "Codebelt.Bootstrapper.Console.ConsoleHostedService`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "A6A9A9C3EEA7E2E1A66E23C2EA2EA79B02023493E47D14CD9ADAFED3E3D354FA",
+      "whitespaceSha256": "A6A9A9C3EEA7E2E1A66E23C2EA2EA79B02023493E47D14CD9ADAFED3E3D354FA",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.Console.HostApplicationBuilderExtensions",
+      "exampleId": "Codebelt.Bootstrapper.Console.HostApplicationBuilderExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "7452418EFD6788A3F47EE496EA1BB0C8DCA36CCA977688A6C1516DB4DFCA858C",
+      "whitespaceSha256": "7452418EFD6788A3F47EE496EA1BB0C8DCA36CCA977688A6C1516DB4DFCA858C",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.Console.HostApplicationBuilderExtensions.UseBootstrapperProgram",
+      "exampleId": "Codebelt.Bootstrapper.Console.HostApplicationBuilderExtensions.UseBootstrapperProgram#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "52E82EFCC0D6D6609E3719D0620A21214B817C4AB926CBF7D4C5F2854D55745D",
+      "whitespaceSha256": "52E82EFCC0D6D6609E3719D0620A21214B817C4AB926CBF7D4C5F2854D55745D",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.Console.HostApplicationBuilderExtensions.UseMinimalConsoleProgram",
+      "exampleId": "Codebelt.Bootstrapper.Console.HostApplicationBuilderExtensions.UseMinimalConsoleProgram#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "8FC2EF2746AE0C2D5FF4AF82A812A9539D8B205C0EA3B428BB4ACB09DDC8C596",
+      "whitespaceSha256": "8FC2EF2746AE0C2D5FF4AF82A812A9539D8B205C0EA3B428BB4ACB09DDC8C596",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.Console.HostBuilderExtensions",
+      "exampleId": "Codebelt.Bootstrapper.Console.HostBuilderExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "E56B699FE2BC64E6DE3B60F8D5BF89217CF4A8239504F4D8859F6823B58D4897",
+      "whitespaceSha256": "E56B699FE2BC64E6DE3B60F8D5BF89217CF4A8239504F4D8859F6823B58D4897",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.Console.HostBuilderExtensions.UseConsoleStartup",
+      "exampleId": "Codebelt.Bootstrapper.Console.HostBuilderExtensions.UseConsoleStartup#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "EFF681C6B0FDE14C07C29056E4349B4BB8BA6F26D578A2402202D9BC54FB9EE1",
+      "whitespaceSha256": "EFF681C6B0FDE14C07C29056E4349B4BB8BA6F26D578A2402202D9BC54FB9EE1",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.Console.MinimalConsoleHostedService",
+      "exampleId": "Codebelt.Bootstrapper.Console.MinimalConsoleHostedService#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "AD1C7EA7552F1BD43C72FB74F8669BA75F7EA082E23A1F4DEED5EE4092FAA958",
+      "whitespaceSha256": "AD1C7EA7552F1BD43C72FB74F8669BA75F7EA082E23A1F4DEED5EE4092FAA958",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.Console.ProgramFactory",
+      "exampleId": "Codebelt.Bootstrapper.Console.ProgramFactory#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "7773352E49450546F7BCE76FB42C1A9EF6CF2942F97407A87DE0F51B3C26A5EB",
+      "whitespaceSha256": "7773352E49450546F7BCE76FB42C1A9EF6CF2942F97407A87DE0F51B3C26A5EB",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.HostApplicationBuilderExtensions",
+      "exampleId": "Codebelt.Bootstrapper.HostApplicationBuilderExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "C3660CD2172F63D63277398A127690D7375737EBD98586175A168A87C648C35A",
+      "whitespaceSha256": "C3660CD2172F63D63277398A127690D7375737EBD98586175A168A87C648C35A",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.HostApplicationBuilderExtensions.UseBootstrapperLifetime",
+      "exampleId": "Codebelt.Bootstrapper.HostApplicationBuilderExtensions.UseBootstrapperLifetime#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "3254E3400A16C0F3990336A43CC54EB4A8D876A40F0236FC5FA55E6A0AC98C98",
+      "whitespaceSha256": "3254E3400A16C0F3990336A43CC54EB4A8D876A40F0236FC5FA55E6A0AC98C98",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.HostApplicationBuilderExtensions.UseBootstrapperEnvironmentDefaults",
+      "exampleId": "Codebelt.Bootstrapper.HostApplicationBuilderExtensions.UseBootstrapperEnvironmentDefaults#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "B2F35E348F017A0C5D312C3C8ACBF165D5EE4B225A5033B5E12D37514B37063F",
+      "whitespaceSha256": "B2F35E348F017A0C5D312C3C8ACBF165D5EE4B225A5033B5E12D37514B37063F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.HostBuilderExtensions",
+      "exampleId": "Codebelt.Bootstrapper.HostBuilderExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "2FFB7363D0C622836B0A17BB2B31134B2C90EC6BADC2B2293F95FFD7594D2517",
+      "whitespaceSha256": "2FFB7363D0C622836B0A17BB2B31134B2C90EC6BADC2B2293F95FFD7594D2517",
+      "mode": "host",
+      "hostHarness": {
+        "sdk": "Microsoft.NET.Sdk",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "probePath": "",
+        "timeoutSeconds": 30,
+        "startupDelayMs": 1000
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperLifetime",
+      "exampleId": "Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperLifetime#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "CF1BFECFC231743948EB47759D11FD1C3CF80B4B963FF4312D634821CBFA6CF6",
+      "whitespaceSha256": "CF1BFECFC231743948EB47759D11FD1C3CF80B4B963FF4312D634821CBFA6CF6",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperStartup",
+      "exampleId": "Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperStartup#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "CB2C4D719A968D1CEF4AE7552C2790F1C7FFD1104F2C4439562C47EA681320F8",
+      "whitespaceSha256": "CB2C4D719A968D1CEF4AE7552C2790F1C7FFD1104F2C4439562C47EA681320F8",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperEnvironmentDefaults",
+      "exampleId": "Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperEnvironmentDefaults#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9CBB4DFFF0774CB2209F13FE4AAB9B09533CCCBEF210187C41D6DF9F28106924",
+      "whitespaceSha256": "9CBB4DFFF0774CB2209F13FE4AAB9B09533CCCBEF210187C41D6DF9F28106924",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.StartupFactory`1",
+      "exampleId": "Codebelt.Bootstrapper.StartupFactory`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "C6E06143CDD6148A2C16039AA63B717371751AB26F82FC9624BC1A0655F69D30",
+      "whitespaceSha256": "C6E06143CDD6148A2C16039AA63B717371751AB26F82FC9624BC1A0655F69D30",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.Web.WebProgram`1",
+      "exampleId": "Codebelt.Bootstrapper.Web.WebProgram`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "638623E1422418F23BE2D72B8CF7E3C57BDB95FA10230C3909C1628DCEE85116",
+      "whitespaceSha256": "638623E1422418F23BE2D72B8CF7E3C57BDB95FA10230C3909C1628DCEE85116",
+      "mode": "host",
+      "hostHarness": {
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Codebelt.Bootstrapper.Web@6.0.0"
+        ],
+        "probePath": "/",
+        "probeMethod": "GET",
+        "timeoutSeconds": 30,
+        "expectedStatusCode": 200,
+        "expectedBodyContains": "Hello World!"
+      }
+    },
+    {
+      "uid": "Codebelt.Bootstrapper.Worker.WorkerProgram`1",
+      "exampleId": "Codebelt.Bootstrapper.Worker.WorkerProgram`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "84E5EB59E4B01E0AAB4ED6B4E9554B5C2C1A830D38172D520079E24B76D7AF22",
+      "whitespaceSha256": "84E5EB59E4B01E0AAB4ED6B4E9554B5C2C1A830D38172D520079E24B76D7AF22",
+      "mode": "host",
+      "hostHarness": {
+        "sdk": "Microsoft.NET.Sdk",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Worker@6.0.0",
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "probePath": "",
+        "timeoutSeconds": 30,
+        "startupDelayMs": 1000
+      }
+    }
+  ]
+}

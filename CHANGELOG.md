@@ -4,6 +4,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 For more details, please refer to `PackageReleaseNotes.txt` on a per assembly basis in the `.nuget` folder.
 
+## [6.0.1] - 2026-12-19
+
+This patch release upgrades package dependencies for .NET 10 and .NET 11, reconfigures the xunit runner package for test projects, and replaces the single CI pipeline with split pull request, verification, release, and deploy workflows. It also changes the service update automation, adds DocFX run-action scripts to API examples, and removes the local DocFX image files.
+
+### Added
+
+- GitHub Actions workflows for pull requests, shared verification, release assurance, prereleases, releases, and deployments,
+- Codecov configuration that excludes the `test` folder from coverage,
+- DocFX run-action scripts generated at build time from a checked-in manifest, with native and Docker script links on API examples,
+- DocFX completion scripts used by release preflight, and tests for the DocFX image and run-action generation.
+
+### Changed
+
+- Upgraded `Cuemon.Core`, `Cuemon.Extensions.Hosting`, and `Codebelt.Extensions.Swashbuckle.AspNetCore` from 11.0.0 to 11.0.1, `Codebelt.Coverlet.MTP` from 11.0.0 to 11.1.0, and `Codebelt.Extensions.Xunit.App` from 13.0.0 to 13.0.1,
+- Upgraded `Microsoft.NET.Test.Sdk` from 18.12.0 to 18.13.0, `xunit.v3` and `xunit.v3.runner.console` from 4.0.3 to 4.0.4, `xunit.runner.visualstudio` from 4.0.1 to 4.0.2, and `SonarAnalyzer.CSharp` from 10.36.0.15337 to 10.38.0.16364,
+- Upgraded the .NET 10 declarations of `Microsoft.AspNetCore.OpenApi`, `Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation`, `Microsoft.Extensions.Configuration`, `Microsoft.Extensions.DependencyInjection.Abstractions`, and `Microsoft.Extensions.Hosting` from 10.0.15 to 10.0.16, and the .NET 11 declarations from 11.0.0 to 11.0.1,
+- Configured `xunit.v3.runner.console` as a private asset in `Directory.Build.props`, so it no longer flows transitively to consumers of the test projects,
+- Service update workflow reads hyphenated `source-repo` and `source-version` payload keys with a fallback to the legacy underscore keys, validates both, fails when an existing update branch differs from the new update, and exits without a new pull request when one is already open,
+- Downstream dispatch workflow runs the release assurance check before dispatching, and sends hyphenated `source-repo` and `source-version` payload keys,
+- NuGet bump script rejects versions that are not stable `MAJOR.MINOR.PATCH`, removes the Carter package mapping, and reads and writes `Directory.Packages.props` as UTF-8,
+- DocFX image build uses the shared `codebeltnet/docfx:2` builder image and passes signing properties based on whether `bootstrapper.snk` exists,
+- DocFX metadata build no longer pins `TargetFramework` to `net10.0`, and loads the `templates/modern` template with the run-action assets,
+- API example sections on 13 type pages link to the native and Docker run-action scripts, and `BootstrapperLogMessages` gains an example,
+- README CI badge points at the `pr.yml` workflow,
+- `.gitignore` excludes the generated `/.docfx/run-actions/` directory.
+
+### Removed
+
+- The `ci-pipeline.yml` workflow, replaced by the split workflows,
+- The `Dockerfile.docfx` and `nginx.conf` files used by the local DocFX image.
+
 ## [6.0.0] - 2026-11-12
 
 This major release adds .NET 11 support, drops .NET 9 support, updates the .NET and test dependency baselines, and refreshes the CI, documentation hosting, and release automation workflows.
@@ -358,6 +389,7 @@ Highlighted features included in this release:
 - WorkerProgram class in the Codebelt.Bootstrapper.Worker namespace that is the base entry point of an application responsible for registering its WorkerStartup partner,
 - WorkerStartup interface in the Codebelt.Bootstrapper.Worker namespace that provides the base class of a conventional based Startup class for a console application.
 
+[6.0.1]: https://github.com/codebeltnet/bootstrapper/compare/v6.0.0...v6.0.1
 [6.0.0]: https://github.com/codebeltnet/bootstrapper/compare/v5.2.3...v6.0.0
 [5.2.3]: https://github.com/codebeltnet/bootstrapper/compare/v5.2.2...v5.2.3
 [5.2.2]: https://github.com/codebeltnet/bootstrapper/compare/v5.2.1...v5.2.2
