@@ -96,7 +96,7 @@ try {
     Assert-That ($page.Status -eq 301 -and $page.Location -match '/packages/$') 'NuGet navigation link redirects to /packages/'
     Assert-That ((Get-Page '/toc.json').Body -match '"href":\s*"packages"') 'NuGet page is in the top navigation'
     $api = (Get-Page '/api/Codebelt.Bootstrapper.CommandLineContext.html').Body
-    Assert-That ($api -match 'title="View Source" href="https://github\.com/codebeltnet/bootstrapper/blob/[^"]+/src/Codebelt\.Bootstrapper/CommandLineContext\.cs/#L\d+') 'View Source links to the repository'
+    Assert-That ($api -match '<dt>Source</dt><dd><a href="https://github\.com/codebeltnet/bootstrapper/blob/[^"]+/src/Codebelt\.Bootstrapper/CommandLineContext\.cs/#L\d+') 'View Source links to the repository'
     Assert-That ((Get-Page '/sitemap.xml').Body.Contains('https://bootstrapper.codebelt.net/')) 'sitemap uses the public base URL'
 
     Write-Host 'Branding, theme and search'
