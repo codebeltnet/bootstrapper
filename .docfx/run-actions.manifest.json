@@ -1,0 +1,494 @@
+{
+  "schemaVersion": 1,
+  "examples": [
+    {
+      "id": "0a836cc1b488f55a672e7ce4",
+      "exampleId": "Codebelt.Bootstrapper.Console.HostApplicationBuilderExtensions#1",
+      "uid": "Codebelt.Bootstrapper.Console.HostApplicationBuilderExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using System;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing Codebelt.Bootstrapper.Console;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace MinimalConsoleHostDemo;\n\npublic class MyProgram : MinimalConsoleProgram\n{\n    public override Task RunAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)\n    {\n        return Task.CompletedTask;\n    }\n}\n\npublic static class Program\n{\n    public static void Main()\n    {\n        var builder = Host.CreateApplicationBuilder();\n        builder.UseBootstrapperProgram(typeof(MyProgram));\n        builder.UseMinimalConsoleProgram();\n\n        using var host = builder.Build();\n        var hosted = host.Services.GetServices<IHostedService>();\n    }\n}"
+      }
+    },
+    {
+      "id": "0ff20519a27324a0b8624f7e",
+      "exampleId": "Codebelt.Bootstrapper.HostApplicationBuilderExtensions#1",
+      "uid": "Codebelt.Bootstrapper.HostApplicationBuilderExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using Codebelt.Bootstrapper;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace HostApplicationBuilderExtensionsDemo;\n\npublic static class Program\n{\n    public static void Main()\n    {\n        var builder = Host.CreateApplicationBuilder();\n        builder.UseBootstrapperLifetime();\n        builder.UseBootstrapperEnvironmentDefaults();\n\n        var host = builder.Build();\n        host.Start();\n\n        var lifetime = host.Services.GetRequiredService<IHostLifetime>();\n    }\n}"
+      }
+    },
+    {
+      "id": "196a96a14a4b8929a0ffa4fa",
+      "exampleId": "Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperLifetime#1",
+      "uid": "Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperLifetime",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using Codebelt.Bootstrapper;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace UseBootstrapperLifetimeHostBuilderDemo;\n\npublic static class Program\n{\n    public static void Main()\n    {\n        using var host = Host.CreateDefaultBuilder()\n            .UseBootstrapperLifetime()\n            .Build();\n\n        var lifetime = host.Services.GetRequiredService<IHostLifetime>();\n    }\n}"
+      }
+    },
+    {
+      "id": "23defa5a08992893a3d76a10",
+      "exampleId": "Codebelt.Bootstrapper.CommandLineContext#1",
+      "uid": "Codebelt.Bootstrapper.CommandLineContext",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing Codebelt.Bootstrapper;\n\nnamespace CommandLineContextDemo;\n\npublic static class Program\n{\n    public static void Main(string[] args)\n    {\n        var context = new CommandLineContext(args);\n\n        var mode = context.Args.Contains(\"--debug\", StringComparer.OrdinalIgnoreCase)\n            ? \"Debug bootstrap enabled.\"\n            : \"Standard bootstrap enabled.\";\n\n        Console.WriteLine(mode);\n    }\n}"
+      }
+    },
+    {
+      "id": "38eb0984879cabdef6fe44c3",
+      "exampleId": "Codebelt.Bootstrapper.BootstrapperLifetime#1",
+      "uid": "Codebelt.Bootstrapper.BootstrapperLifetime",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using System;\nusing Codebelt.Bootstrapper;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace BootstrapperLifetimeDemo;\n\npublic static class Program\n{\n    public static void Main()\n    {\n        var builder = Host.CreateApplicationBuilder();\n        builder.UseBootstrapperLifetime();\n        var host = builder.Build();\n        host.Start();\n\n        var lifetime = (BootstrapperLifetime)host.Services.GetRequiredService<IHostLifetime>();\n        lifetime.OnApplicationStoppedCallback = () => Console.WriteLine(\"Stopped.\");\n\n        host.StopAsync().GetAwaiter().GetResult();\n    }\n}"
+      }
+    },
+    {
+      "id": "45870c7e90aa3513482b41b2",
+      "exampleId": "Codebelt.Bootstrapper.HostApplicationBuilderExtensions.UseBootstrapperLifetime#1",
+      "uid": "Codebelt.Bootstrapper.HostApplicationBuilderExtensions.UseBootstrapperLifetime",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using Codebelt.Bootstrapper;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace UseBootstrapperLifetimeDemo;\n\npublic static class Program\n{\n    public static void Main()\n    {\n        var builder = Host.CreateApplicationBuilder();\n        builder.UseBootstrapperLifetime();\n\n        var host = builder.Build();\n        var lifetime = host.Services.GetRequiredService<IHostLifetime>();\n    }\n}"
+      }
+    },
+    {
+      "id": "4851250ff6630974ad0a20d1",
+      "exampleId": "Codebelt.Bootstrapper.HostApplicationBuilderExtensions.UseBootstrapperEnvironmentDefaults#1",
+      "uid": "Codebelt.Bootstrapper.HostApplicationBuilderExtensions.UseBootstrapperEnvironmentDefaults",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using Codebelt.Bootstrapper;\nusing Microsoft.Extensions.Hosting;\n\nnamespace UseBootstrapperEnvironmentDefaultsDemo;\n\npublic static class Program\n{\n    public static void Main()\n    {\n        var builder = Host.CreateApplicationBuilder();\n        builder.UseBootstrapperEnvironmentDefaults();\n\n        var host = builder.Build();\n        host.Start();\n    }\n}"
+      }
+    },
+    {
+      "id": "6708aea6129eae0499ce0cb0",
+      "exampleId": "Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperStartup#1",
+      "uid": "Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperStartup",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using Codebelt.Bootstrapper;\nusing Microsoft.Extensions.Configuration;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace UseBootstrapperStartupDemo;\n\npublic class MyStartup : StartupRoot\n{\n    public MyStartup(IConfiguration configuration, IHostEnvironment environment) : base(configuration, environment)\n    {\n    }\n\n    public override void ConfigureServices(IServiceCollection services)\n    {\n    }\n}\n\npublic static class Program\n{\n    public static void Main()\n    {\n        using var host = Host.CreateDefaultBuilder()\n            .UseBootstrapperStartup<MyStartup>()\n            .Build();\n\n        var factory = host.Services.GetRequiredService<IStartupFactory<MyStartup>>();\n        var startup = factory.Instance;\n    }\n}"
+      }
+    },
+    {
+      "id": "6f2cee586408eabaf12147e1",
+      "exampleId": "Codebelt.Bootstrapper.Worker.WorkerProgram`1#1",
+      "uid": "Codebelt.Bootstrapper.Worker.WorkerProgram`1",
+      "fenceOrdinal": 1,
+      "strategy": "host",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "framework": "net10.0",
+      "image": "codebeltnet/csrun:10",
+      "source": "using Codebelt.Bootstrapper;\nusing Codebelt.Bootstrapper.Worker;\nusing Microsoft.Extensions.Configuration;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace WorkerProgramDemo;\n\npublic class MyStartup : WorkerStartup\n{\n    public MyStartup(IConfiguration configuration, IHostEnvironment environment) : base(configuration, environment)\n    {\n    }\n\n    public override void ConfigureServices(IServiceCollection services)\n    {\n    }\n}\n\npublic class Program : WorkerProgram<MyStartup>\n{\n    public static void Main(string[] args)\n    {\n        using var host = CreateHostBuilder(args).Build();\n        var lifetime = host.Services.GetRequiredService<IHostLifetime>();\n        var factory = host.Services.GetRequiredService<IStartupFactory<MyStartup>>();\n        host.Run();\n    }\n}",
+      "hostHarness": {
+        "sdk": "Microsoft.NET.Sdk",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Worker@6.0.0",
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "probePath": "",
+        "probeMethod": "GET",
+        "timeoutSeconds": 30,
+        "expectedStatusCode": 0,
+        "expectedBodyContains": "",
+        "startupDelayMs": 1000
+      }
+    },
+    {
+      "id": "756225f8b137cff75583b4be",
+      "exampleId": "Codebelt.Bootstrapper.Console.MinimalConsoleHostedService#1",
+      "uid": "Codebelt.Bootstrapper.Console.MinimalConsoleHostedService",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing Codebelt.Bootstrapper.Console;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace MinimalConsoleHostedServiceDemo;\n\npublic class MyProgram : MinimalConsoleProgram\n{\n    public override Task RunAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)\n    {\n        return Task.CompletedTask;\n    }\n}\n\npublic static class Program\n{\n    public static void Main()\n    {\n        var builder = Host.CreateApplicationBuilder();\n        builder.UseBootstrapperProgram(typeof(MyProgram));\n        builder.UseMinimalConsoleProgram();\n\n        using var host = builder.Build();\n        var hosted = host.Services.GetServices<IHostedService>().OfType<MinimalConsoleHostedService>().Single();\n    }\n}"
+      }
+    },
+    {
+      "id": "7663b13607aba82b39cad724",
+      "exampleId": "Codebelt.Bootstrapper.Console.HostBuilderExtensions.UseConsoleStartup#1",
+      "uid": "Codebelt.Bootstrapper.Console.HostBuilderExtensions.UseConsoleStartup",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using System;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing Codebelt.Bootstrapper.Console;\nusing Microsoft.Extensions.Configuration;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace UseConsoleStartupGenericDemo;\n\npublic class MyStartup : ConsoleStartup\n{\n    public MyStartup(IConfiguration configuration, IHostEnvironment environment) : base(configuration, environment)\n    {\n    }\n\n    public override void ConfigureServices(IServiceCollection services)\n    {\n    }\n\n    public override Task RunAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)\n    {\n        return Task.CompletedTask;\n    }\n}\n\npublic static class Program\n{\n    public static void Main()\n    {\n        using var host = Host.CreateDefaultBuilder()\n            .UseConsoleStartup<MyStartup>()\n            .Build();\n\n        host.Run();\n    }\n}"
+      }
+    },
+    {
+      "id": "77b4d47a500b362c8b0cedaa",
+      "exampleId": "Codebelt.Bootstrapper.Console.ProgramFactory#1",
+      "uid": "Codebelt.Bootstrapper.Console.ProgramFactory",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using System.Threading;\nusing System.Threading.Tasks;\nusing Codebelt.Bootstrapper.Console;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace ProgramFactoryDemo;\n\npublic class MyProgram : MinimalConsoleProgram\n{\n    public override Task RunAsync(System.IServiceProvider serviceProvider, CancellationToken cancellationToken)\n    {\n        return Task.CompletedTask;\n    }\n}\n\npublic static class Program\n{\n    public static void Main()\n    {\n        var builder = Host.CreateApplicationBuilder();\n        builder.UseBootstrapperProgram(typeof(MyProgram));\n\n        using var host = builder.Build();\n        var factory = (ProgramFactory)host.Services.GetRequiredService<IProgramFactory>();\n        var program = factory.Instance;\n    }\n}"
+      }
+    },
+    {
+      "id": "7d4e469c29cfd939401918ad",
+      "exampleId": "Codebelt.Bootstrapper.Console.ConsoleHostedService`1#1",
+      "uid": "Codebelt.Bootstrapper.Console.ConsoleHostedService`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing Codebelt.Bootstrapper.Console;\nusing Microsoft.Extensions.Configuration;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace ConsoleHostedServiceDemo;\n\npublic class MyStartup : ConsoleStartup\n{\n    public MyStartup(IConfiguration configuration, IHostEnvironment environment) : base(configuration, environment)\n    {\n    }\n\n    public override void ConfigureServices(IServiceCollection services)\n    {\n    }\n\n    public override Task RunAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)\n    {\n        return Task.CompletedTask;\n    }\n}\n\npublic static class Program\n{\n    public static void Main()\n    {\n        var host = Host.CreateDefaultBuilder()\n            .UseConsoleStartup<MyStartup>()\n            .Build();\n\n        var hosted = host.Services.GetServices<IHostedService>();\n        var consoleHosted = hosted.OfType<ConsoleHostedService<MyStartup>>().Single();\n    }\n}"
+      }
+    },
+    {
+      "id": "8187236e5b1fb7f1999ded9a",
+      "exampleId": "Codebelt.Bootstrapper.Console.HostApplicationBuilderExtensions.UseBootstrapperProgram#1",
+      "uid": "Codebelt.Bootstrapper.Console.HostApplicationBuilderExtensions.UseBootstrapperProgram",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using System;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing Codebelt.Bootstrapper.Console;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace UseBootstrapperProgramDemo;\n\npublic class MyProgram : MinimalConsoleProgram\n{\n    public override Task RunAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)\n    {\n        return Task.CompletedTask;\n    }\n}\n\npublic static class Program\n{\n    public static void Main()\n    {\n        var builder = Host.CreateApplicationBuilder();\n        builder.UseBootstrapperProgram(typeof(MyProgram));\n\n        using var host = builder.Build();\n        var factory = host.Services.GetRequiredService<IProgramFactory>();\n    }\n}"
+      }
+    },
+    {
+      "id": "8a11d0ddcc3535f3bd774430",
+      "exampleId": "Codebelt.Bootstrapper.BootstrapperLogMessages#1",
+      "uid": "Codebelt.Bootstrapper.BootstrapperLogMessages",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Cuemon.Core@11.0.1",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using System;\nusing Codebelt.Bootstrapper;\nusing Cuemon;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Logging;\n\nnamespace BootstrapperLogMessagesDemo;\n\npublic class BootstrapperLogMessagesDemoHost\n{\n    public void Run()\n    {\n        using var services = new ServiceCollection()\n            .AddLogging(builder => builder.AddConsole())\n            .BuildServiceProvider();\n\n        var logger = services.GetRequiredService<ILogger<BootstrapperLogMessagesDemoHost>>();\n        var decorated = Decorator.EncloseToExpose(logger, false);\n\n        decorated.RunAsyncStarted();\n\n        try\n        {\n            throw new InvalidOperationException(\"Boom\");\n        }\n        catch (Exception ex)\n        {\n            decorated.FatalErrorActivating(typeof(BootstrapperLogMessagesDemoHost).FullName!, ex);\n        }\n\n        decorated.UnableToActivateInstance(typeof(BootstrapperLogMessagesDemoHost).FullName!);\n        decorated.RunAsyncPrematureEnd();\n        decorated.RunAsyncCompleted();\n    }\n}\n\npublic static class Program\n{\n    public static void Main() => new BootstrapperLogMessagesDemoHost().Run();\n}"
+      }
+    },
+    {
+      "id": "941fc334b2b0ef19df7cb1db",
+      "exampleId": "Codebelt.Bootstrapper.StartupFactory`1#1",
+      "uid": "Codebelt.Bootstrapper.StartupFactory`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using Codebelt.Bootstrapper;\nusing Microsoft.Extensions.Configuration;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace StartupFactoryDemo;\n\npublic class MyStartup : StartupRoot\n{\n    public MyStartup(IConfiguration configuration, IHostEnvironment environment) : base(configuration, environment)\n    {\n    }\n\n    public override void ConfigureServices(IServiceCollection services)\n    {\n    }\n}\n\npublic static class Program\n{\n    public static void Main()\n    {\n        using var host = Host.CreateDefaultBuilder()\n            .UseBootstrapperStartup<MyStartup>()\n            .Build();\n\n        var factory = (StartupFactory<MyStartup>)host.Services.GetRequiredService<IStartupFactory<MyStartup>>();\n        var startup = factory.Instance;\n    }\n}"
+      }
+    },
+    {
+      "id": "977b1c2c09ff2e0e82b34528",
+      "exampleId": "Codebelt.Bootstrapper.Console.HostApplicationBuilderExtensions.UseMinimalConsoleProgram#1",
+      "uid": "Codebelt.Bootstrapper.Console.HostApplicationBuilderExtensions.UseMinimalConsoleProgram",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using System;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing Codebelt.Bootstrapper.Console;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace UseMinimalConsoleProgramDemo;\n\npublic class MyProgram : MinimalConsoleProgram\n{\n    public override Task RunAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)\n    {\n        return Task.CompletedTask;\n    }\n}\n\npublic static class Program\n{\n    public static void Main()\n    {\n        var builder = Host.CreateApplicationBuilder();\n        builder.UseBootstrapperProgram(typeof(MyProgram));\n        builder.UseMinimalConsoleProgram();\n\n        using var host = builder.Build();\n        var hosted = host.Services.GetServices<IHostedService>();\n    }\n}"
+      }
+    },
+    {
+      "id": "9f27052f6753dfef2bcf26a3",
+      "exampleId": "Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperEnvironmentDefaults#1",
+      "uid": "Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperEnvironmentDefaults",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using Codebelt.Bootstrapper;\nusing Microsoft.Extensions.Configuration;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace UseBootstrapperEnvironmentDefaultsHostBuilderDemo;\n\npublic class MyStartup : StartupRoot\n{\n    public MyStartup(IConfiguration configuration, IHostEnvironment environment) : base(configuration, environment)\n    {\n    }\n\n    public override void ConfigureServices(IServiceCollection services)\n    {\n    }\n}\n\npublic static class Program\n{\n    public static void Main()\n    {\n        using var localHost = Host.CreateDefaultBuilder()\n            .UseEnvironment(\"LocalDevelopment\")\n            .UseBootstrapperEnvironmentDefaults<MyStartup>()\n            .Build();\n\n        using var defaultHost = Host.CreateDefaultBuilder()\n            .UseEnvironment(Environments.Development)\n            .UseBootstrapperEnvironmentDefaults<MyStartup>()\n            .Build();\n\n        localHost.Start();\n        defaultHost.Start();\n    }\n}"
+      }
+    },
+    {
+      "id": "9f56a460589701963d6cac4e",
+      "exampleId": "Codebelt.Bootstrapper.HostBuilderExtensions#1",
+      "uid": "Codebelt.Bootstrapper.HostBuilderExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "host",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "framework": "net10.0",
+      "image": "codebeltnet/csrun:10",
+      "source": "using Codebelt.Bootstrapper;\nusing Microsoft.Extensions.Configuration;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace HostBuilderExtensionsDemo;\n\npublic class MyStartup : StartupRoot\n{\n    public MyStartup(IConfiguration configuration, IHostEnvironment environment) : base(configuration, environment)\n    {\n    }\n\n    public override void ConfigureServices(IServiceCollection services)\n    {\n    }\n}\n\npublic static class Program\n{\n    public static void Main()\n    {\n        var host = Host.CreateDefaultBuilder()\n            .UseBootstrapperLifetime()\n            .UseBootstrapperStartup<MyStartup>()\n            .UseBootstrapperEnvironmentDefaults<MyStartup>()\n            .Build();\n\n        var lifetime = host.Services.GetRequiredService<IHostLifetime>();\n        var factory = host.Services.GetRequiredService<IStartupFactory<MyStartup>>();\n        host.Run();\n    }\n}",
+      "hostHarness": {
+        "sdk": "Microsoft.NET.Sdk",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "probePath": "",
+        "probeMethod": "GET",
+        "timeoutSeconds": 30,
+        "expectedStatusCode": 0,
+        "expectedBodyContains": "",
+        "startupDelayMs": 1000
+      }
+    },
+    {
+      "id": "c46406553ce79b87c70a6c83",
+      "exampleId": "Codebelt.Bootstrapper.Console.HostBuilderExtensions#1",
+      "uid": "Codebelt.Bootstrapper.Console.HostBuilderExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper.Console@6.0.0",
+          "Microsoft.Extensions.Configuration@10.0.16",
+          "Microsoft.Extensions.Hosting@10.0.16"
+        ],
+        "source": "using System;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing Codebelt.Bootstrapper.Console;\nusing Microsoft.Extensions.Configuration;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace UseConsoleStartupDemo;\n\npublic class MyStartup : ConsoleStartup\n{\n    public MyStartup(IConfiguration configuration, IHostEnvironment environment) : base(configuration, environment)\n    {\n    }\n\n    public override void ConfigureServices(IServiceCollection services)\n    {\n    }\n\n    public override Task RunAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)\n    {\n        return Task.CompletedTask;\n    }\n}\n\npublic static class Program\n{\n    public static void Main()\n    {\n        using var host = Host.CreateDefaultBuilder()\n            .UseConsoleStartup<MyStartup>()\n            .Build();\n\n        host.Run();\n    }\n}"
+      }
+    },
+    {
+      "id": "f138d3511dfde378f292a3b2",
+      "exampleId": "Codebelt.Bootstrapper.Web.WebProgram`1#1",
+      "uid": "Codebelt.Bootstrapper.Web.WebProgram`1",
+      "fenceOrdinal": 1,
+      "strategy": "host",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "framework": "net10.0",
+      "image": "codebeltnet/csrun:10",
+      "source": "using Codebelt.Bootstrapper;\nusing Codebelt.Bootstrapper.Web;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Http;\nusing Microsoft.Extensions.Configuration;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace WebProgramDemo;\n\npublic class MyStartup : WebStartup\n{\n    public MyStartup(IConfiguration configuration, IHostEnvironment environment) : base(configuration, environment)\n    {\n    }\n\n    public override void ConfigureServices(IServiceCollection services)\n    {\n    }\n\n    public override void ConfigurePipeline(IApplicationBuilder app)\n    {\n        app.Run(async context => await context.Response.WriteAsync(\"Hello World!\"));\n    }\n}\n\npublic class Program : WebProgram<MyStartup>\n{\n    public static void Main(string[] args)\n    {\n        using var host = CreateHostBuilder(args).Build();\n        var lifetime = host.Services.GetRequiredService<IHostLifetime>();\n        host.Run();\n    }\n}",
+      "hostHarness": {
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Bootstrapper@6.0.0",
+          "Codebelt.Bootstrapper.Web@6.0.0"
+        ],
+        "probePath": "/",
+        "probeMethod": "GET",
+        "timeoutSeconds": 30,
+        "expectedStatusCode": 200,
+        "expectedBodyContains": "Hello World!",
+        "startupDelayMs": 1000
+      }
+    }
+  ]
+}

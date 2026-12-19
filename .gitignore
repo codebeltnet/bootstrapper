@@ -371,3 +371,6 @@ FodyWeavers.xsd
 # Bot workspace (local-only AI agent ideation, PRDs, and agentic loop state)
 .bot/*
 !.bot/README.md
+
+# Generated DocFX run-action scripts (built from run-actions.manifest.json at DocFX build time)
+/.docfx/run-actions/
