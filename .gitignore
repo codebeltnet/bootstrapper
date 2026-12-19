@@ -372,5 +372,8 @@ FodyWeavers.xsd
 .bot/*
 !.bot/README.md
 
+# DocFX NuGet packages page (excluded by the NuGet packages rule above)
+!/.docfx/packages/**
+
 # Generated DocFX run-action scripts (built from run-actions.manifest.json at DocFX build time)
 /.docfx/run-actions/
