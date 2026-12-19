@@ -41,6 +41,10 @@ public static class Program
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="9f56a460589701963d6cac4e"><a href="~/run-actions/9f56a460589701963d6cac4e/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/9f56a460589701963d6cac4e/docker.ps1" data-transport="docker">View Docker Script</a><p>Starts the host with a timeout, performs the demonstrated action, and shuts down cleanly.</p></div>
+<!-- docfx-run-actions:end -->
+
 ---
 uid: Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperLifetime
 example:
@@ -67,6 +71,10 @@ public static class Program
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="196a96a14a4b8929a0ffa4fa"><a href="~/run-actions/196a96a14a4b8929a0ffa4fa/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/196a96a14a4b8929a0ffa4fa/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 ---
 uid: Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperStartup
@@ -107,6 +115,10 @@ public static class Program
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="6708aea6129eae0499ce0cb0"><a href="~/run-actions/6708aea6129eae0499ce0cb0/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/6708aea6129eae0499ce0cb0/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 ---
 uid: Codebelt.Bootstrapper.HostBuilderExtensions.UseBootstrapperEnvironmentDefaults
@@ -153,3 +165,7 @@ public static class Program
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="9f27052f6753dfef2bcf26a3"><a href="~/run-actions/9f27052f6753dfef2bcf26a3/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/9f27052f6753dfef2bcf26a3/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

@@ -44,4 +44,13 @@ public class BootstrapperLogMessagesDemoHost
         decorated.RunAsyncCompleted();
     }
 }
+
+public static class Program
+{
+    public static void Main() => new BootstrapperLogMessagesDemoHost().Run();
+}
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="8a11d0ddcc3535f3bd774430"><a href="~/run-actions/8a11d0ddcc3535f3bd774430/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/8a11d0ddcc3535f3bd774430/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

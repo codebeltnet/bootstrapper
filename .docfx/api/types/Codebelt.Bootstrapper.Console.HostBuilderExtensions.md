@@ -45,6 +45,10 @@ public static class Program
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="c46406553ce79b87c70a6c83"><a href="~/run-actions/c46406553ce79b87c70a6c83/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/c46406553ce79b87c70a6c83/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ---
 uid: Codebelt.Bootstrapper.Console.HostBuilderExtensions.UseConsoleStartup
 example:
@@ -91,3 +95,7 @@ public static class Program
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="7663b13607aba82b39cad724"><a href="~/run-actions/7663b13607aba82b39cad724/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/7663b13607aba82b39cad724/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

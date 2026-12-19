@@ -28,6 +28,10 @@ public static class Program
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="0ff20519a27324a0b8624f7e"><a href="~/run-actions/0ff20519a27324a0b8624f7e/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/0ff20519a27324a0b8624f7e/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ---
 uid: Codebelt.Bootstrapper.HostApplicationBuilderExtensions.UseBootstrapperLifetime
 example:
@@ -55,6 +59,10 @@ public static class Program
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="45870c7e90aa3513482b41b2"><a href="~/run-actions/45870c7e90aa3513482b41b2/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/45870c7e90aa3513482b41b2/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ---
 uid: Codebelt.Bootstrapper.HostApplicationBuilderExtensions.UseBootstrapperEnvironmentDefaults
 example:
@@ -80,3 +88,7 @@ public static class Program
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="4851250ff6630974ad0a20d1"><a href="~/run-actions/4851250ff6630974ad0a20d1/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/4851250ff6630974ad0a20d1/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

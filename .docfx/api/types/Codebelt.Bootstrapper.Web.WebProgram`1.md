@@ -43,3 +43,7 @@ public class Program : WebProgram<MyStartup>
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="f138d3511dfde378f292a3b2"><a href="~/run-actions/f138d3511dfde378f292a3b2/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/f138d3511dfde378f292a3b2/docker.ps1" data-transport="docker">View Docker Script</a><p>Starts the host with a timeout, performs the demonstrated action, and shuts down cleanly.</p></div>
+<!-- docfx-run-actions:end -->

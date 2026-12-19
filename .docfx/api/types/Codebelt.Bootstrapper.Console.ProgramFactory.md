@@ -35,3 +35,7 @@ public static class Program
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="77b4d47a500b362c8b0cedaa"><a href="~/run-actions/77b4d47a500b362c8b0cedaa/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/77b4d47a500b362c8b0cedaa/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
