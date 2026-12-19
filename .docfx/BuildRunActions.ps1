@@ -404,8 +404,30 @@ try {
     }
     if ($hostProcess) {
         try {
-            if (-not $hostProcess.HasExited) { $hostProcess.Kill($true) }
-            $null = $hostProcess.WaitForExit(5000)
+            if (-not $hostProcess.HasExited) {
+                # Request a normal shutdown first so the host runs its stopping callbacks and cleanup.
+                $signalled = $false
+                try {
+                    if ($IsWindows) {
+                        if (-not ('Codebelt.ConsoleControl' -as [type])) {
+                            Add-Type -Namespace Codebelt -Name ConsoleControl -MemberDefinition ('[DllImport("kernel32.dll", SetLastError = true)] public static extern bool SetConsoleCtrlHandler(IntPtr handler, bool add);' + "`n" + '[DllImport("kernel32.dll", SetLastError = true)] public static extern bool GenerateConsoleCtrlEvent(uint ctrlEvent, uint processGroupId);')
+                        }
+                        # The host shares this console; CTRL_C reaches it while this process ignores its own signal.
+                        if ([Codebelt.ConsoleControl]::SetConsoleCtrlHandler([IntPtr]::Zero, $true)) {
+                            try { $signalled = [Codebelt.ConsoleControl]::GenerateConsoleCtrlEvent(0, 0) }
+                            finally { $null = [Codebelt.ConsoleControl]::SetConsoleCtrlHandler([IntPtr]::Zero, $false) }
+                        }
+                    } else {
+                        & kill -TERM $hostProcess.Id 2>$null
+                        $signalled = ($LASTEXITCODE -eq 0)
+                    }
+                } catch {}
+                # Force-stop the host process tree only when the graceful shutdown does not finish in time.
+                if (-not ($signalled -and $hostProcess.WaitForExit(10000))) {
+                    if (-not $hostProcess.HasExited) { $hostProcess.Kill($true) }
+                    $null = $hostProcess.WaitForExit(5000)
+                }
+            }
         } catch {}
         $hostProcess.Dispose()
     }
