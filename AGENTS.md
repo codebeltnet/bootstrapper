@@ -30,6 +30,7 @@ Codebelt.Bootstrapper is an open-source family of assemblies (MIT license) that 
   - `Codebelt.Bootstrapper.Web/` — Web application implementation
   - `Codebelt.Bootstrapper.Worker/` — Worker service implementation
 - `app/` — Sample applications demonstrating bootstrapper usage (both traditional and minimal variants)
+- `test-fixtures/` — Executables that functional tests run as child processes; test infrastructure, not samples. They target the same frameworks as the tests, are never packed and, being outside `test/`, are not picked up as test projects by CI (project names end with `App`)
 - `test/` — Unit and functional tests (project names end with `Tests` or `FunctionalTests`)
 - `.nuget/` — Per-package NuGet metadata (icon, README, release notes)
 - `.docfx/` — DocFX documentation configuration
