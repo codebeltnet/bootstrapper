@@ -1,3 +1,10 @@
+Version: 6.0.2
+Availability: .NET 10 and .NET 11
+
+# ALM
+- CHANGED Version to 6.0.2 to stay aligned with the other Codebelt.Bootstrapper packages; there are no functional or dependency changes in this package
+- FIXED README example that referenced the lifetime callbacks as static members of the BootstrapperLifetime class; it now uses the injected IHostLifetimeEvents
+
 Version: 6.0.1
 Availability: .NET 10 and .NET 11
 

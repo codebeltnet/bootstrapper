@@ -17,11 +17,6 @@ internal sealed class FakeHostApplicationLifetime : IHostApplicationLifetime
     private readonly CancellationTokenSource _stopped = new();
     private readonly TaskCompletionSource<bool> _stopRequested = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    public FakeHostApplicationLifetime()
-    {
-        _started.Cancel();
-    }
-
     public CancellationToken ApplicationStarted => _started.Token;
 
     public CancellationToken ApplicationStopping => _stopping.Token;
@@ -31,6 +26,8 @@ internal sealed class FakeHostApplicationLifetime : IHostApplicationLifetime
     public bool StopApplicationWasCalled { get; private set; }
 
     public Task WaitForStopAsync() => _stopRequested.Task;
+
+    public void NotifyStarted() => _started.Cancel();
 
     public void StopApplication()
     {
@@ -43,38 +40,16 @@ internal sealed class FakeHostApplicationLifetime : IHostApplicationLifetime
 
 internal sealed class FakeHostLifetimeEvents : IHostLifetimeEvents
 {
-    private Action _onApplicationStartedCallback = static () => { };
-    private Action _onApplicationStoppingCallback = static () => { };
-    private Action _onApplicationStoppedCallback = static () => { };
-
-    public bool OnApplicationStartedCallbackAssigned { get; private set; }
-
-    public Action OnApplicationStartedCallback
+    public FakeHostLifetimeEvents(IHostApplicationLifetime applicationLifetime)
     {
-        get => _onApplicationStartedCallback;
-        set
-        {
-            OnApplicationStartedCallbackAssigned = true;
-            _onApplicationStartedCallback = value;
-        }
+        applicationLifetime.ApplicationStarted.Register(() => OnApplicationStartedCallback?.Invoke());
     }
 
-    public Action OnApplicationStoppingCallback
-    {
-        get => _onApplicationStoppingCallback;
-        set => _onApplicationStoppingCallback = value;
-    }
+    public Action OnApplicationStartedCallback { get; set; }
 
-    public Action OnApplicationStoppedCallback
-    {
-        get => _onApplicationStoppedCallback;
-        set => _onApplicationStoppedCallback = value;
-    }
+    public Action OnApplicationStoppingCallback { get; set; }
 
-    public void RaiseApplicationStarted()
-    {
-        _onApplicationStartedCallback();
-    }
+    public Action OnApplicationStoppedCallback { get; set; }
 }
 
 internal sealed class StaticStartupFactory<TStartup>(TStartup? instance) : IStartupFactory<TStartup> where TStartup : StartupRoot

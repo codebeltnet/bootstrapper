@@ -4,25 +4,24 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Cuemon;
-using Microsoft.Extensions.Options;
 
 namespace Codebelt.Bootstrapper.Console;
 
 /// <summary>
 /// Provides a console application that is managed by its host.
 /// </summary>
+/// <remarks>
+/// The process exit code is left untouched when <c>RunAsync</c> completes or is canceled by a requested shutdown. When an exception escapes <c>RunAsync</c>, or the application
+/// cannot be activated once the host has started, <see cref="Environment.ExitCode"/> is set to 1 unless a nonzero value has already been assigned, and the host is shut down gracefully.
+/// The same applies when <c>RunAsync</c> has not ended by the time <see cref="HostOptions.ShutdownTimeout"/> expires.
+/// <see cref="Environment.ExitCode"/> applies to the entire process and is superseded by a value returned from the entry point.
+/// </remarks>
 /// <seealso cref="IHostedService" />
 public class MinimalConsoleHostedService : IHostedService
 {
     private readonly IProgramFactory _factory;
-    private readonly IHostApplicationLifetime _applicationLifetime;
     private readonly IServiceProvider _provider;
-    private ILogger _logger;
-    private bool _ranToCompletion;
-    private Task _runAsyncTask;
-    private readonly IHostLifetimeEvents _events;
-    private readonly bool _suppressStatusMessages;
+    private readonly ConsoleRunner _runner;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MinimalConsoleHostedService"/> class.
@@ -34,10 +33,8 @@ public class MinimalConsoleHostedService : IHostedService
     public MinimalConsoleHostedService(IProgramFactory factory, IHostApplicationLifetime applicationLifetime, IServiceProvider provider, IHostLifetimeEvents events)
     {
         _factory = factory;
-        _applicationLifetime = applicationLifetime;
         _provider = provider;
-        _events = events;
-        _suppressStatusMessages = provider.GetService<IOptions<ConsoleLifetimeOptions>>()?.Value.SuppressStatusMessages ?? false;
+        _runner = new ConsoleRunner(applicationLifetime, provider, events);
     }
 
     /// <summary>
@@ -47,7 +44,7 @@ public class MinimalConsoleHostedService : IHostedService
     /// <returns>A <see cref="Task" /> that represents the asynchronous operation.</returns>
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        _events.OnApplicationStartedCallback += () => StartRunAsync(cancellationToken);
+        _runner.OnApplicationStarted(() => StartRunAsync(cancellationToken));
 
         return Task.CompletedTask;
     }
@@ -57,56 +54,22 @@ public class MinimalConsoleHostedService : IHostedService
         MinimalConsoleProgram program = _factory.Instance;
         Type programType = program?.GetType() ?? typeof(MinimalConsoleProgram);
 
-        _logger = ResolveLogger(programType);
-        _runAsyncTask = Task.Run(() => RunAsync(program, programType, cancellationToken), cancellationToken);
-        _ = StartWaitForCompletionOfRunAsync();
+        _runner.Logger = ResolveLogger(programType);
+        if (program != null)
+        {
+            _runner.Run(programType.FullName, program.RunAsync, cancellationToken);
+        }
+        else
+        {
+            _runner.LogUnableToActivate(programType.FullName);
+            _runner.Fail();
+        }
     }
 
     private ILogger ResolveLogger(Type programType)
     {
         Type loggerType = typeof(ILogger<>).MakeGenericType(programType);
         return _provider.GetRequiredService(loggerType) as ILogger;
-    }
-
-    private async Task RunAsync(MinimalConsoleProgram program, Type programType, CancellationToken cancellationToken)
-    {
-        try
-        {
-            if (program == null)
-            {
-                LogUnableToActivate(programType.FullName);
-                return;
-            }
-
-            LogRunAsyncStarted();
-            await program.RunAsync(_provider, cancellationToken).ConfigureAwait(false);
-            _ranToCompletion = true;
-        }
-        catch (Exception e)
-        {
-            LogFatalError(programType.FullName, e);
-        }
-    }
-
-    private void LogRunAsyncStarted()
-    {
-        if (!_suppressStatusMessages) { Decorator.EncloseToExpose(_logger, false).RunAsyncStarted(); }
-    }
-
-    private void LogUnableToActivate(string typeFullName)
-    {
-        if (!_suppressStatusMessages) { Decorator.EncloseToExpose(_logger, false).UnableToActivateInstance(typeFullName); }
-    }
-
-    private void LogFatalError(string typeFullName, Exception exception)
-    {
-        if (!_suppressStatusMessages) { Decorator.EncloseToExpose(_logger, false).FatalErrorActivating(typeFullName, exception); }
-    }
-
-    private async Task StartWaitForCompletionOfRunAsync()
-    {
-        await _runAsyncTask.ConfigureAwait(false);
-        _applicationLifetime.StopApplication();
     }
 
     /// <summary>
@@ -116,15 +79,6 @@ public class MinimalConsoleHostedService : IHostedService
     /// <returns>A <see cref="Task" /> that represents the asynchronous operation.</returns>
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        if (!_ranToCompletion)
-        {
-            if (!_suppressStatusMessages) { Decorator.EncloseToExpose(_logger, false)?.RunAsyncPrematureEnd(); }
-        }
-        else
-        {
-            if (!_suppressStatusMessages) { Decorator.EncloseToExpose(_logger, false)?.RunAsyncCompleted(); }
-        }
-
-        return Task.CompletedTask;
+        return _runner.StopAsync(cancellationToken);
     }
 }

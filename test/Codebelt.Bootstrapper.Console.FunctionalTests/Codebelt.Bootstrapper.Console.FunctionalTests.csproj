@@ -6,6 +6,8 @@
   
   <ItemGroup>
     <ProjectReference Include="..\..\src\Codebelt.Bootstrapper.Console\Codebelt.Bootstrapper.Console.csproj" />
+    <ProjectReference Include="..\..\test-fixtures\Codebelt.Bootstrapper.Console.ExitCode.App\Codebelt.Bootstrapper.Console.ExitCode.App.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\test-fixtures\Codebelt.Bootstrapper.Console.ExplicitExitCode.App\Codebelt.Bootstrapper.Console.ExplicitExitCode.App.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

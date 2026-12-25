@@ -54,15 +54,16 @@ public class Startup : ConsoleStartup
     public override void ConfigureConsole(IServiceProvider serviceProvider)
     {
         var logger = serviceProvider.GetRequiredService<ILogger<Startup>>();
+        var events = serviceProvider.GetRequiredService<IHostLifetimeEvents>();
 
-        BootstrapperLifetime.OnApplicationStartedCallback = () => logger.LogInformation("Started");
-        BootstrapperLifetime.OnApplicationStoppingCallback = () =>
+        events.OnApplicationStartedCallback = () => logger.LogInformation("Started");
+        events.OnApplicationStoppingCallback = () =>
         {
             logger.LogWarning("Stopping and cleaning ..");
             Thread.Sleep(TimeSpan.FromSeconds(5)); // simulate graceful shutdown
             logger.LogWarning(".. done!");
         };
-        BootstrapperLifetime.OnApplicationStoppedCallback = () => logger.LogCritical("Stopped");
+        events.OnApplicationStoppedCallback = () => logger.LogCritical("Stopped");
     }
 
     public async override Task RunAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
@@ -101,14 +102,16 @@ public class Program : MinimalConsoleProgram
         var host = builder.Build();
 
         var logger = host.Services.GetRequiredService<ILogger<Program>>();
-        BootstrapperLifetime.OnApplicationStartedCallback = () => logger.LogWarning("Console started.");
-        BootstrapperLifetime.OnApplicationStoppingCallback = () =>
+        var events = host.Services.GetRequiredService<IHostLifetimeEvents>();
+
+        events.OnApplicationStartedCallback = () => logger.LogWarning("Console started.");
+        events.OnApplicationStoppingCallback = () =>
         {
             logger.LogWarning("Stopping and cleaning ..");
             Thread.Sleep(TimeSpan.FromSeconds(5)); // simulate graceful shutdown
             logger.LogWarning(".. done!");
         };
-        BootstrapperLifetime.OnApplicationStoppedCallback = () => logger.LogCritical("Console stopped.");
+        events.OnApplicationStoppedCallback = () => logger.LogCritical("Console stopped.");
 
         return host.RunAsync();
     }

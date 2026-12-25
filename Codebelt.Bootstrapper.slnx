@@ -19,6 +19,10 @@
     <Project Path="src/Codebelt.Bootstrapper.Worker/Codebelt.Bootstrapper.Worker.csproj" />
     <Project Path="src/Codebelt.Bootstrapper/Codebelt.Bootstrapper.csproj" />
   </Folder>
+  <Folder Name="/test-fixtures/">
+    <Project Path="test-fixtures/Codebelt.Bootstrapper.Console.ExitCode.App/Codebelt.Bootstrapper.Console.ExitCode.App.csproj" />
+    <Project Path="test-fixtures/Codebelt.Bootstrapper.Console.ExplicitExitCode.App/Codebelt.Bootstrapper.Console.ExplicitExitCode.App.csproj" />
+  </Folder>
   <Folder Name="/test/">
     <Project Path="test/Codebelt.Bootstrapper.Console.Tests/Codebelt.Bootstrapper.Console.Tests.csproj" />
     <Project Path="test/Codebelt.Bootstrapper.Console.FunctionalTests/Codebelt.Bootstrapper.Console.FunctionalTests.csproj" />
