@@ -73,6 +73,31 @@ public abstract class ConsoleLifecycleTest : Test
     }
 
     [Fact]
+    public async Task StopAsync_ShouldWaitForRunAsync_WhenCalledAsSoonAsRunAsyncBegins()
+    {
+        const int attempts = 20000; // whether the run was observable before it began used to depend on the timing of two threads
+        await using var provider = HostedServiceTestFactory.CreateServiceProvider(services => services.AddLogging());
+        var stopsThatDidNotWait = 0;
+
+        for (var i = 0; i < attempts; i++)
+        {
+            var applicationLifetime = new FakeHostApplicationLifetime();
+            IHostedService sut = null;
+            sut = CreateSut(_ =>
+            {
+                if (sut.StopAsync(CancellationToken.None).IsCompleted) { stopsThatDidNotWait++; }
+                return Task.CompletedTask;
+            }, applicationLifetime, provider, new FakeHostLifetimeEvents(applicationLifetime));
+
+            await sut.StartAsync(CancellationToken.None);
+            applicationLifetime.NotifyStarted();
+            await applicationLifetime.WaitForStopAsync().WaitAsync(HangLimit);
+        }
+
+        Assert.Equal(0, stopsThatDidNotWait);
+    }
+
+    [Fact]
     public async Task StopAsync_ShouldComplete_WhenShutdownIsNoLongerGraceful()
     {
         await using var provider = HostedServiceTestFactory.CreateServiceProvider(services => services.AddLogging());

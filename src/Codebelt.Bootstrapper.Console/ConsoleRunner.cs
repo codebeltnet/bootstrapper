@@ -118,7 +118,10 @@ internal sealed class ConsoleRunner
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(startCancellationToken, _applicationLifetime.ApplicationStopping);
         var cancellationToken = cts.Token;
 
-        _runAsyncTask = Task.Run(() => RunAsync(runAsync, cancellationToken), CancellationToken.None);
+        // Started once assigned, as opposed to Task.Run; the application may stop the host right away, and StopAsync must then find a run to wait for.
+        var run = new Task<Task>(() => RunAsync(runAsync, cancellationToken), TaskCreationOptions.DenyChildAttach);
+        _runAsyncTask = run.Unwrap();
+        run.Start(TaskScheduler.Default);
         await _runAsyncTask.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         _applicationLifetime.StopApplication();
     }
