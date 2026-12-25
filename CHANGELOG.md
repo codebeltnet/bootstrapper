@@ -4,6 +4,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 For more details, please refer to `PackageReleaseNotes.txt` on a per assembly basis in the `.nuget` folder.
 
+## [6.0.2] - 2026-12-25
+
+This patch release corrects how console applications report failure to the operating system. Applications that previously logged a fatal error yet exited with 0 now exit with a nonzero code, so CI/CD pipelines, scheduled tasks and scripts that relied on the false success may start to report failures.
+
+### Changed
+
+- `RunAsync` in both console programming models receives a token that is canceled when shutdown is requested; previously the token was never canceled once the host had started,
+- `ConsoleHostedService` and `MinimalConsoleHostedService` classes in the Codebelt.Bootstrapper.Console namespace wait for `RunAsync` to end during shutdown, limited by `HostOptions.ShutdownTimeout` (30 seconds by default), so an application that ignores its token takes longer to stop,
+- `ConsoleHostedService` and `MinimalConsoleHostedService` classes in the Codebelt.Bootstrapper.Console namespace log a warning and exit with 1, or the nonzero `Environment.ExitCode` already assigned, when `RunAsync` has not ended by the time `HostOptions.ShutdownTimeout` expires; this includes an application that awaits `IHost.StopAsync` from within `RunAsync`, which should call `IHostApplicationLifetime.StopApplication` instead.
+
+### Fixed
+
+- `ConsoleHostedService` and `MinimalConsoleHostedService` classes in the Codebelt.Bootstrapper.Console namespace to exit with 1, or the nonzero `Environment.ExitCode` already assigned, when an exception escapes `RunAsync`, including an `OperationCanceledException` that is unrelated to a requested shutdown,
+- `ConsoleHostedService` class in the Codebelt.Bootstrapper.Console namespace to shut down with a failure exit code, instead of waiting forever, when the startup factory returns null,
+- `MinimalConsoleHostedService` class in the Codebelt.Bootstrapper.Console namespace to shut down with a failure exit code when the program factory returns null (previously reported as success) or throws (previously waited forever),
+- Both hosted services to shut down with a failure exit code, instead of waiting forever, when a previously assigned `OnApplicationStartedCallback` throws or when logging the fatal error itself fails,
+- Both hosted services to run the application, instead of waiting forever, when `IHostLifetimeEvents.OnApplicationStartedCallback` is replaced after the hosted service has started,
+- README examples of the Codebelt.Bootstrapper.Console and Codebelt.Bootstrapper.Worker packages that referenced the lifetime callbacks as static members of `BootstrapperLifetime`.
+
 ## [6.0.1] - 2026-12-19
 
 This patch release upgrades package dependencies for .NET 10 and .NET 11, reconfigures the xunit runner package for test projects, and replaces the single CI pipeline with split pull request, verification, release, and deploy workflows. It also changes the service update automation, adds DocFX run-action scripts to API examples, and removes the local DocFX image files.
@@ -389,6 +408,7 @@ Highlighted features included in this release:
 - WorkerProgram class in the Codebelt.Bootstrapper.Worker namespace that is the base entry point of an application responsible for registering its WorkerStartup partner,
 - WorkerStartup interface in the Codebelt.Bootstrapper.Worker namespace that provides the base class of a conventional based Startup class for a console application.
 
+[6.0.2]: https://github.com/codebeltnet/bootstrapper/compare/v6.0.1...v6.0.2
 [6.0.1]: https://github.com/codebeltnet/bootstrapper/compare/v6.0.0...v6.0.1
 [6.0.0]: https://github.com/codebeltnet/bootstrapper/compare/v5.2.3...v6.0.0
 [5.2.3]: https://github.com/codebeltnet/bootstrapper/compare/v5.2.2...v5.2.3
