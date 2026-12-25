@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Codebelt.Bootstrapper.Console.Assets;
 using Codebelt.Extensions.Xunit;
@@ -241,8 +242,7 @@ public class ConsoleHostedServiceTest : Test
                 .UseConsoleStartup<TestConsoleStartup>();
         });
 
-        await test.Host.StartAsync();
-        await test.Host.StopAsync();
+        await test.Host.WaitForShutdownAsync().WaitAsync(TimeSpan.FromSeconds(30));
 
         var loggerStore = test.Host.Services.GetRequiredService<ILogger<TestConsoleStartup>>().GetTestStore();
         Assert.Contains(loggerStore.Query(), entry => entry.Message.Contains("Unable to activate"));
@@ -265,8 +265,7 @@ public class ConsoleHostedServiceTest : Test
                 .UseConsoleStartup<TestConsoleStartup>();
         });
 
-        await test.Host.StartAsync();
-        await test.Host.StopAsync();
+        await test.Host.WaitForShutdownAsync().WaitAsync(TimeSpan.FromSeconds(30));
 
         var loggerStore = test.Host.Services.GetRequiredService<ILogger<TestConsoleStartup>>().GetTestStore();
         Assert.DoesNotContain(loggerStore.Query(), entry => entry.Message.Contains("Unable to activate"));

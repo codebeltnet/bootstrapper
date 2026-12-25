@@ -25,16 +25,15 @@ public class ConsoleHostedServiceTest : Test
             services.AddSingleton<ILogger<SpyConsoleStartup>>(logger);
         });
         var applicationLifetime = new FakeHostApplicationLifetime();
-        var events = new FakeHostLifetimeEvents();
+        var events = new FakeHostLifetimeEvents(applicationLifetime);
         var sut = new ConsoleHostedService<SpyConsoleStartup>(new StaticStartupFactory<SpyConsoleStartup>(startup), applicationLifetime, provider, events);
 
         await sut.StartAsync(CancellationToken.None);
 
         Assert.True(startup.ConfigureConsoleWasCalled);
         Assert.False(startup.RunAsyncWasCalled);
-        Assert.True(events.OnApplicationStartedCallbackAssigned);
 
-        events.RaiseApplicationStarted();
+        applicationLifetime.NotifyStarted();
         await applicationLifetime.WaitForStopAsync();
         await sut.StopAsync(CancellationToken.None);
 
@@ -57,7 +56,7 @@ public class ConsoleHostedServiceTest : Test
     }
 
     [Fact]
-    public async Task StartAsync_ShouldLogUnableToActivate_WhenStartupFactoryReturnsNull()
+    public async Task StartAsync_ShouldLogUnableToActivate_AndStopApplicationOnceStarted_WhenStartupFactoryReturnsNull()
     {
         var logger = new TestLogger<SpyConsoleStartup>();
         await using var provider = HostedServiceTestFactory.CreateServiceProvider(services =>
@@ -65,13 +64,16 @@ public class ConsoleHostedServiceTest : Test
             services.AddSingleton<ILogger<SpyConsoleStartup>>(logger);
         });
         var applicationLifetime = new FakeHostApplicationLifetime();
-        var events = new FakeHostLifetimeEvents();
+        var events = new FakeHostLifetimeEvents(applicationLifetime);
         var sut = new ConsoleHostedService<SpyConsoleStartup>(new StaticStartupFactory<SpyConsoleStartup>(null), applicationLifetime, provider, events);
 
         await sut.StartAsync(CancellationToken.None);
 
-        Assert.False(events.OnApplicationStartedCallbackAssigned);
         Assert.False(applicationLifetime.StopApplicationWasCalled);
+
+        applicationLifetime.NotifyStarted();
+
+        Assert.True(applicationLifetime.StopApplicationWasCalled);
 
         Assert.Collection(logger.Entries,
             entry =>

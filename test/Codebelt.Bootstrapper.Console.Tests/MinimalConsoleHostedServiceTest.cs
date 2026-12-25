@@ -24,15 +24,14 @@ public class MinimalConsoleHostedServiceTest : Test
             services.AddSingleton<ILogger<SpyMinimalConsoleProgram>>(logger);
         });
         var applicationLifetime = new FakeHostApplicationLifetime();
-        var events = new FakeHostLifetimeEvents();
+        var events = new FakeHostLifetimeEvents(applicationLifetime);
         var sut = new MinimalConsoleHostedService(new StaticProgramFactory(program), applicationLifetime, provider, events);
 
         await sut.StartAsync(CancellationToken.None);
 
         Assert.False(program.RunAsyncWasCalled);
-        Assert.True(events.OnApplicationStartedCallbackAssigned);
 
-        events.RaiseApplicationStarted();
+        applicationLifetime.NotifyStarted();
         await applicationLifetime.WaitForStopAsync();
         await sut.StopAsync(CancellationToken.None);
 
@@ -62,14 +61,13 @@ public class MinimalConsoleHostedServiceTest : Test
             services.AddSingleton<ILogger<MinimalConsoleProgram>>(logger);
         });
         var applicationLifetime = new FakeHostApplicationLifetime();
-        var events = new FakeHostLifetimeEvents();
+        var events = new FakeHostLifetimeEvents(applicationLifetime);
         var sut = new MinimalConsoleHostedService(new StaticProgramFactory(null), applicationLifetime, provider, events);
 
         await sut.StartAsync(CancellationToken.None);
-        events.RaiseApplicationStarted();
+        applicationLifetime.NotifyStarted();
         await applicationLifetime.WaitForStopAsync();
 
-        Assert.True(events.OnApplicationStartedCallbackAssigned);
         Assert.True(applicationLifetime.StopApplicationWasCalled);
 
         Assert.Collection(logger.Entries,

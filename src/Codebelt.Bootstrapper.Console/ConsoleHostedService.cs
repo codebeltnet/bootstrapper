@@ -1,11 +1,9 @@
-using Cuemon;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Options;
 
 namespace Codebelt.Bootstrapper.Console;
 
@@ -13,17 +11,18 @@ namespace Codebelt.Bootstrapper.Console;
 /// Provides a console application that is managed by its host.
 /// </summary>
 /// <typeparam name ="TStartup">The type containing the startup methods for the application.</typeparam>
+/// <remarks>
+/// The process exit code is left untouched when <c>RunAsync</c> completes or is canceled by a requested shutdown. When an exception escapes <c>RunAsync</c>, or the application
+/// cannot be activated once the host has started, <see cref="Environment.ExitCode"/> is set to 1 unless a nonzero value has already been assigned, and the host is shut down gracefully.
+/// The same applies when <c>RunAsync</c> has not ended by the time <see cref="HostOptions.ShutdownTimeout"/> expires.
+/// <see cref="Environment.ExitCode"/> applies to the entire process and is superseded by a value returned from the entry point.
+/// </remarks>
 /// <seealso cref="IHostedService" />
 public class ConsoleHostedService<TStartup> : IHostedService where TStartup : ConsoleStartup
 {
     private readonly IStartupFactory<TStartup> _factory;
-    private readonly IHostApplicationLifetime _applicationLifetime;
     private readonly IServiceProvider _provider;
-    private ILogger<TStartup> _logger;
-    private bool _ranToCompletion;
-    private Task _runAsyncTask;
-    private readonly IHostLifetimeEvents _events;
-    private readonly bool _suppressStatusMessages;
+    private readonly ConsoleRunner _runner;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ConsoleHostedService{TStartup}" /> class.
@@ -35,10 +34,8 @@ public class ConsoleHostedService<TStartup> : IHostedService where TStartup : Co
     public ConsoleHostedService(IStartupFactory<TStartup> factory, IHostApplicationLifetime applicationLifetime, IServiceProvider provider, IHostLifetimeEvents events)
     {
         _factory = factory;
-        _applicationLifetime = applicationLifetime;
         _provider = provider;
-        _events = events;
-        _suppressStatusMessages = provider.GetService<IOptions<ConsoleLifetimeOptions>>()?.Value.SuppressStatusMessages ?? false;
+        _runner = new ConsoleRunner(applicationLifetime, provider, events);
     }
 
     /// <summary>
@@ -48,60 +45,20 @@ public class ConsoleHostedService<TStartup> : IHostedService where TStartup : Co
     /// <returns>A <see cref="Task" /> that represents the asynchronous operation.</returns>
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        _logger = _provider.GetRequiredService<ILogger<TStartup>>();
+        _runner.Logger = _provider.GetRequiredService<ILogger<TStartup>>();
         TStartup startup = _factory.Instance;
         if (startup != null)
         {
             startup.ConfigureConsole(_provider);
-            _events.OnApplicationStartedCallback += () => StartRunAsync(startup, cancellationToken);
+            _runner.OnApplicationStarted(() => _runner.Run(typeof(TStartup).FullName, startup.RunAsync, cancellationToken));
         }
         else
         {
-            LogUnableToActivate(typeof(TStartup).FullName);
+            _runner.LogUnableToActivate(typeof(TStartup).FullName);
+            _runner.OnApplicationStarted(_runner.Fail);
         }
 
         return Task.CompletedTask;
-    }
-
-    private void StartRunAsync(TStartup startup, CancellationToken cancellationToken)
-    {
-        _runAsyncTask = Task.Run(() => RunAsync(startup, cancellationToken), cancellationToken);
-        _ = StartWaitForCompletionOfRunAsync();
-    }
-
-    private async Task RunAsync(TStartup startup, CancellationToken cancellationToken)
-    {
-        try
-        {
-            LogRunAsyncStarted();
-            await startup.RunAsync(_provider, cancellationToken).ConfigureAwait(false);
-            _ranToCompletion = true;
-        }
-        catch (Exception e)
-        {
-            LogFatalError(typeof(TStartup).FullName, e);
-        }
-    }
-
-    private void LogRunAsyncStarted()
-    {
-        if (!_suppressStatusMessages) { Decorator.EncloseToExpose(_logger, false).RunAsyncStarted(); }
-    }
-
-    private void LogUnableToActivate(string typeFullName)
-    {
-        if (!_suppressStatusMessages) { Decorator.EncloseToExpose(_logger, false).UnableToActivateInstance(typeFullName); }
-    }
-
-    private void LogFatalError(string typeFullName, Exception exception)
-    {
-        if (!_suppressStatusMessages) { Decorator.EncloseToExpose(_logger, false).FatalErrorActivating(typeFullName, exception); }
-    }
-
-    private async Task StartWaitForCompletionOfRunAsync()
-    {
-        await _runAsyncTask.ConfigureAwait(false);
-        _applicationLifetime.StopApplication();
     }
 
     /// <summary>
@@ -111,15 +68,6 @@ public class ConsoleHostedService<TStartup> : IHostedService where TStartup : Co
     /// <returns>A <see cref="Task" /> that represents the asynchronous operation.</returns>
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        if (!_ranToCompletion)
-        {
-            if (!_suppressStatusMessages) { Decorator.EncloseToExpose(_logger, false)?.RunAsyncPrematureEnd(); }
-        }
-        else
-        {
-            if (!_suppressStatusMessages) { Decorator.EncloseToExpose(_logger, false)?.RunAsyncCompleted(); }
-        }
-
-        return Task.CompletedTask;
+        return _runner.StopAsync(cancellationToken);
     }
 }
