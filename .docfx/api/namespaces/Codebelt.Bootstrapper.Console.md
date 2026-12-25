@@ -26,6 +26,8 @@ Both programming models report the outcome of the application through `Environme
 
 The token passed to `RunAsync` is canceled when shutdown is requested, for example by Ctrl+C, SIGTERM, `IHostApplicationLifetime.StopApplication` or the token given to the host. The host then waits for `RunAsync` to end, limited by `HostOptions.ShutdownTimeout` (30 seconds by default). When the timeout expires, the run is abandoned, a warning is logged and the outcome is reported as a failure, because nobody knows how it would have ended. An application that considers an interrupted run a failure can assign `Environment.ExitCode` itself.
 
+Once shutdown has been requested, any `OperationCanceledException` that escapes `RunAsync` is regarded as cancellation, whichever token it originates from, because applications commonly wait on a token linked to the one they were given. To report an expired deadline of its own as a failure, an application can throw a `TimeoutException` instead.
+
 `Environment.ExitCode` is shared by the entire process and is only used when the entry point returns `void` or `Task`. An entry point that returns `int` or `Task<int>` takes precedence, so return `Environment.ExitCode` after the host has run to forward the outcome. When embedding a host in a larger process, inspect or reset the value after the host has run.
 
 ### Requesting shutdown from within RunAsync

@@ -98,6 +98,29 @@ public abstract class ConsoleLifecycleTest : Test
     }
 
     [Fact]
+    public async Task RunAsync_ShouldNotBeReportedAsFailure_WhenCanceledByTokenLinkedToShutdown()
+    {
+        var logger = new TestLogger<object>();
+        await using var provider = CreateServiceProvider(logger);
+        var applicationLifetime = new FakeHostApplicationLifetime();
+        var running = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sut = CreateSut(async cancellationToken =>
+        {
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            running.SetResult();
+            await Task.Delay(Timeout.Infinite, deadline.Token); // the exception carries this token, not the one passed to RunAsync
+        }, applicationLifetime, provider, new FakeHostLifetimeEvents(applicationLifetime));
+
+        await sut.StartAsync(CancellationToken.None);
+        applicationLifetime.NotifyStarted();
+        await running.Task.WaitAsync(HangLimit);
+        applicationLifetime.StopApplication();
+        await sut.StopAsync(CancellationToken.None).WaitAsync(HangLimit);
+
+        Assert.DoesNotContain(logger.Entries, entry => entry.LogLevel >= LogLevel.Warning);
+    }
+
+    [Fact]
     public async Task StopAsync_ShouldComplete_WhenShutdownIsNoLongerGraceful()
     {
         await using var provider = HostedServiceTestFactory.CreateServiceProvider(services => services.AddLogging());
