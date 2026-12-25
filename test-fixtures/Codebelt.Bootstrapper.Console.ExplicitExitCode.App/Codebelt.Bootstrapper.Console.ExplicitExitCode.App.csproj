@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Codebelt.Bootstrapper.Console\Codebelt.Bootstrapper.Console.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Codebelt.Bootstrapper.Console.ExitCode.App\Scenario*.cs" LinkBase="Scenarios" />
+  </ItemGroup>
+
+</Project>
