@@ -1,3 +1,19 @@
+Version: 6.0.2
+Availability: .NET 10 and .NET 11
+
+# ALM
+- FIXED README examples that referenced the lifetime callbacks as static members of the BootstrapperLifetime class; they now use IHostLifetimeEvents from the service provider
+
+# Improvements
+- CHANGED ConsoleStartup and MinimalConsoleProgram classes in the Codebelt.Bootstrapper.Console namespace so that the token passed to RunAsync is canceled when shutdown is requested
+- CHANGED ConsoleHostedService and MinimalConsoleHostedService classes in the Codebelt.Bootstrapper.Console namespace to wait for RunAsync to end during shutdown, limited by HostOptions.ShutdownTimeout; request shutdown from within RunAsync with IHostApplicationLifetime.StopApplication, as awaiting IHost.StopAsync there waits for the timeout to expire
+- CHANGED ConsoleHostedService and MinimalConsoleHostedService classes in the Codebelt.Bootstrapper.Console namespace to log a warning and exit with 1, or the nonzero exit code already assigned, when RunAsync has not ended by the time HostOptions.ShutdownTimeout expires
+
+# Bug Fixes
+- FIXED ConsoleHostedService and MinimalConsoleHostedService classes in the Codebelt.Bootstrapper.Console namespace to exit with 1, or the nonzero exit code already assigned, when an exception escapes RunAsync; applications that previously logged a fatal error while returning success may now return a failure exit code
+- FIXED ConsoleHostedService and MinimalConsoleHostedService classes in the Codebelt.Bootstrapper.Console namespace to shut down with a failure exit code, instead of reporting success or waiting forever, when the application cannot be activated once the host has started
+- FIXED ConsoleHostedService and MinimalConsoleHostedService classes in the Codebelt.Bootstrapper.Console namespace to run the application, instead of waiting forever, when IHostLifetimeEvents.OnApplicationStartedCallback is replaced after the hosted service has started
+
 Version: 6.0.1
 Availability: .NET 10 and .NET 11
 

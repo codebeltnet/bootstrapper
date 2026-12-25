@@ -1,3 +1,9 @@
+Version: 6.0.2
+Availability: .NET 10 and .NET 11
+
+# ALM
+- CHANGED Version to 6.0.2 to stay aligned with the other Codebelt.Bootstrapper packages; there are no functional or dependency changes in this package
+
 Version: 6.0.1
 Availability: .NET 10 and .NET 11
 
